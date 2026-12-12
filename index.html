@@ -161,11 +161,23 @@
 </head>
 <body>
 
-<div class="memorial">
+<div class="memorial" id="memorial" style="display:none">
   <span class="m-date">12 · 13</span>
   <span class="m-text">南京大屠杀死难者国家公祭日</span>
   <span class="m-sub"><span class="m-candle"></span>铭记历史 · 珍爱和平 · 吾辈自强</span>
 </div>
+<script>
+  // 仅在每年 12 月 13 日（北京时间）显示纪念横幅，次日自动隐藏
+  (function () {
+    var now = new Date();
+    var bj = new Date(now.getTime() + (now.getTimezoneOffset() + 480) * 60000);
+    if (bj.getMonth() === 11 && bj.getDate() === 13) {
+      var el = document.getElementById('memorial');
+      if (el) el.style.display = 'block';
+      document.title = '12·13 国家公祭日 · BURAN';
+    }
+  })();
+</script>
 
 <div class="wrap">
 
