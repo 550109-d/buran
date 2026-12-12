@@ -218,6 +218,21 @@
     </div>
   </section>
 
+  <section>
+    <div class="sec-head"><h2>红色的年代</h2><span class="ln"></span><span class="num">09 张</span></div>
+    <div class="gallery" id="gallery2">
+      <figure><img src="assets/posters/01.jpg" alt="苏联各民族海报" loading="lazy"><figcaption>各民族 · 宣传画</figcaption></figure>
+      <figure><img src="assets/posters/02.jpg" alt="加加林海报" loading="lazy"><figcaption>ГЛАВА! · 加加林</figcaption></figure>
+      <figure><img src="assets/posters/03.jpg" alt="毛泽东与斯大林" loading="lazy"><figcaption>并肩 · 会面</figcaption></figure>
+      <figure><img src="assets/posters/04.jpg" alt="斯大林与毛泽东交谈" loading="lazy"><figcaption>书房里的会谈</figcaption></figure>
+      <figure><img src="assets/posters/05.jpg" alt="斯大林与随行人员" loading="lazy"><figcaption>白色军装 · 旧影</figcaption></figure>
+      <figure><img src="assets/posters/06.jpg" alt="太空骑手插画" loading="lazy"><figcaption>太空骑手 · 东西之间</figcaption></figure>
+      <figure><img src="assets/posters/07.jpg" alt="列宁演讲海报" loading="lazy"><figcaption>НАЧАЛО · 开端</figcaption></figure>
+      <figure><img src="assets/posters/08.jpg" alt="列宁在广场演讲" loading="lazy"><figcaption>广场 · 演讲</figcaption></figure>
+      <figure><img src="assets/posters/09.jpg" alt="雅尔塔会议" loading="lazy"><figcaption>雅尔塔 · 三巨头</figcaption></figure>
+    </div>
+  </section>
+
   <footer>made by <span>溟月</span> · 大肥鱼出品 🐋</footer>
 </div>
 
@@ -244,7 +259,7 @@
   v.addEventListener('click', e => { if (e.target === v) v.paused ? v.play() : v.pause(); });
 
   // 图集查看器
-  const imgs = [...document.querySelectorAll('#gallery img')];
+  const imgs = [...document.querySelectorAll('.gallery img')];
   const viewer = document.getElementById('viewer');
   const vImg = document.getElementById('vImg');
   const vCnt = document.getElementById('vCnt');
