@@ -122,9 +122,51 @@
 
   footer{text-align:center;color:#4f6883;font-size:12px;padding:34px 20px 30px;line-height:1.8}
   footer span{color:var(--accent)}
+
+  /* 12·13 国家公祭日 */
+  .memorial{
+    position:relative;z-index:2;
+    background:#000;
+    border-top:1px solid rgba(255,255,255,.14);
+    border-bottom:1px solid rgba(255,255,255,.14);
+    padding:16px 14px;
+    text-align:center;
+    line-height:1.6;
+  }
+  .memorial .m-date{
+    display:block;
+    font-size:13px;letter-spacing:.5em;color:#8f8f8f;
+    text-indent:.5em;
+    font-variant-numeric:tabular-nums;
+  }
+  .memorial .m-text{
+    display:block;margin-top:6px;
+    font-size:15px;font-weight:600;letter-spacing:.14em;
+    color:#e8e8e8;
+  }
+  .memorial .m-sub{
+    display:block;margin-top:5px;
+    font-size:12px;letter-spacing:.22em;color:#7d7d7d;
+  }
+  .memorial .m-candle{
+    display:inline-block;width:5px;height:5px;border-radius:50%;
+    background:#c9a227;box-shadow:0 0 8px #c9a227;vertical-align:middle;margin-right:7px;
+  }
+  @media (max-width:520px){
+    .memorial{padding:13px 10px}
+    .memorial .m-text{font-size:14px;letter-spacing:.1em}
+    .memorial .m-sub{font-size:11px;letter-spacing:.16em}
+  }
 </style>
 </head>
 <body>
+
+<div class="memorial">
+  <span class="m-date">12 · 13</span>
+  <span class="m-text">南京大屠杀死难者国家公祭日</span>
+  <span class="m-sub"><span class="m-candle"></span>铭记历史 · 珍爱和平 · 吾辈自强</span>
+</div>
+
 <div class="wrap">
 
   <header>
