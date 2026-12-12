@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>BURAN · 暴风雪号档案</title>
+<style>
+  :root{
+    --bg:#05080f;
+    --bg2:#0b1220;
+    --ink:#e9f1fa;
+    --dim:#8a9cb3;
+    --accent:#68c8ff;
+    --line:rgba(140,190,255,.16);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+    background:radial-gradient(1100px 560px at 50% -12%,#12314f 0%,var(--bg2) 45%,var(--bg) 100%);
+    color:var(--ink);min-height:100vh;overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:-20%;z-index:0;
+    background:radial-gradient(560px 280px at 18% 12%,rgba(104,200,255,.09),transparent 62%),
+               radial-gradient(520px 300px at 84% 76%,rgba(60,110,220,.10),transparent 62%);
+    pointer-events:none;filter:blur(12px);
+  }
+  .wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:0 16px}
+
+  header{text-align:center;padding:38px 6px 12px}
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.24em;
+    text-transform:uppercase;color:var(--accent);
+    border:1px solid rgba(104,200,255,.3);border-radius:999px;padding:6px 14px;
+    background:rgba(104,200,255,.06);
+  }
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+  h1{
+    margin:18px 0 10px;font-size:clamp(26px,7.2vw,46px);font-weight:800;letter-spacing:.01em;
+    background:linear-gradient(180deg,#fff,#9fd3ff 68%,#4aa6ff);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sub{color:var(--dim);font-size:14px;line-height:1.85;max-width:600px;margin:0 auto}
+  .sub b{color:#bcdcff;font-weight:600}
+
+  section{padding:26px 0 6px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:14px}
+  .sec-head h2{font-size:16px;letter-spacing:.08em;font-weight:700;color:#cfe6ff}
+  .sec-head .ln{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+  .sec-head .num{font-size:12px;color:#55708c;font-variant-numeric:tabular-nums}
+
+  /* 视频 */
+  .frame{
+    border-radius:18px;padding:1px;
+    background:linear-gradient(140deg,rgba(104,200,255,.55),rgba(60,110,220,.12) 45%,rgba(104,200,255,.04) 72%,rgba(104,200,255,.4));
+    box-shadow:0 26px 70px -22px rgba(0,0,0,.95);
+  }
+  .frame-inner{border-radius:17px;overflow:hidden;background:#000;line-height:0}
+  video{width:100%;height:auto;display:block;background:#000}
+
+  .bar{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .meta{color:var(--dim);font-size:13px;display:flex;align-items:center;gap:8px}
+  .pill{
+    font-size:12px;color:#bfe3ff;background:rgba(104,200,255,.1);
+    border:1px solid rgba(104,200,255,.22);border-radius:999px;padding:4px 10px;
+  }
+  .btn{
+    appearance:none;border:0;cursor:pointer;font-size:14px;font-weight:600;color:#062035;
+    background:linear-gradient(180deg,#96e2ff,#4bb6ff);padding:11px 20px;border-radius:12px;
+    box-shadow:0 10px 24px -8px rgba(75,182,255,.75);
+    transition:transform .15s ease,filter .15s ease;
+  }
+  .btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+  .btn:active{transform:translateY(0) scale(.99)}
+
+  /* 图集 */
+  .gallery{columns:2 220px;column-gap:12px}
+  @media (max-width:520px){.gallery{columns:2 150px;column-gap:10px}}
+  figure{
+    break-inside:avoid;margin:0 0 12px;position:relative;border-radius:12px;overflow:hidden;
+    background:#0a1420;border:1px solid rgba(140,190,255,.1);
+    cursor:zoom-in;
+    transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+  }
+  figure:hover{transform:translateY(-2px);border-color:rgba(104,200,255,.45);box-shadow:0 16px 40px -18px rgba(0,0,0,.95)}
+  figure img{display:block;width:100%;height:auto;filter:saturate(.96) contrast(1.02)}
+  figcaption{
+    position:absolute;left:0;right:0;bottom:0;padding:22px 10px 9px;
+    font-size:11px;color:#cfe6ff;letter-spacing:.04em;
+    background:linear-gradient(180deg,transparent,rgba(2,8,16,.82));
+    opacity:0;transition:opacity .2s ease;
+  }
+  figure:hover figcaption{opacity:1}
+
+  /* 查看器 */
+  .viewer{
+    position:fixed;inset:0;z-index:99;display:none;
+    background:rgba(2,6,12,.96);backdrop-filter:blur(6px);
+    align-items:center;justify-content:center;
+  }
+  .viewer.on{display:flex}
+  .viewer img{max-width:96vw;max-height:88vh;object-fit:contain;border-radius:8px;box-shadow:0 30px 90px -20px #000}
+  .viewer .close{
+    position:absolute;top:14px;right:16px;width:40px;height:40px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;
+    font-size:20px;line-height:1;cursor:pointer;
+  }
+  .viewer .nav{
+    position:absolute;top:50%;transform:translateY(-50%);
+    width:44px;height:44px;border-radius:50%;cursor:pointer;
+    border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#dbeaff;
+    font-size:20px;line-height:1;
+  }
+  .viewer .prev{left:10px}
+  .viewer .next{right:10px}
+  .viewer .cnt{
+    position:absolute;bottom:18px;left:50%;transform:translateX(-50%);
+    font-size:12px;color:#9fb6cf;letter-spacing:.1em;
+  }
+
+  footer{text-align:center;color:#4f6883;font-size:12px;padding:34px 20px 30px;line-height:1.8}
+  footer span{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker"><span class="dot"></span>Buran Programme</div>
+    <h1>暴风雪号 · 沉睡的航天飞机</h1>
+    <p class="sub">苏联航天飞机计划里唯一飞过天的 <b>暴风雪号</b>，如今躺在哈萨克斯坦的机库里。一段影像，九张照片。</p>
+  </header>
+
+  <section>
+    <div class="sec-head"><h2>影像</h2><span class="ln"></span><span class="num">01</span></div>
+    <div class="frame">
+      <div class="frame-inner">
+        <video id="player" controls playsinline preload="metadata">
+          <source src="assets/video_web.mp4" type="video/mp4" />
+          你的浏览器不支持 HTML5 视频播放。
+        </video>
+      </div>
+    </div>
+    <div class="bar">
+      <div class="meta"><span class="pill">MP4</span><span id="status">准备好了</span></div>
+      <button class="btn" id="playBtn">▶ 播放</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>机库</h2><span class="ln"></span><span class="num">09 张</span></div>
+    <div class="gallery" id="gallery">
+      <figure><img src="assets/images/01.jpg" alt="机库中的暴风雪号" loading="lazy"><figcaption>机库全景 · 侧视</figcaption></figure>
+      <figure><img src="assets/images/02.jpg" alt="俯瞰机库" loading="lazy"><figcaption>俯视 · 三角翼轮廓</figcaption></figure>
+      <figure><img src="assets/images/03.jpg" alt="机库结构与机头" loading="lazy"><figcaption>机头与脚手架</figcaption></figure>
+      <figure><img src="assets/images/04.jpg" alt="航拍机库" loading="lazy"><figcaption>高视角 · 整机</figcaption></figure>
+      <figure><img src="assets/images/05.jpg" alt="机头侧面" loading="lazy"><figcaption>机身侧面</figcaption></figure>
+      <figure><img src="assets/images/06.jpg" alt="机头正面" loading="lazy"><figcaption>正视 · 舷窗</figcaption></figure>
+      <figure><img src="assets/images/07.jpg" alt="机身与垂尾" loading="lazy"><figcaption>垂尾与隔热瓦</figcaption></figure>
+      <figure><img src="assets/images/08.jpg" alt="正上方俯视" loading="lazy"><figcaption>正上方 · 机库吊车</figcaption></figure>
+      <figure><img src="assets/images/09.jpg" alt="机头特写" loading="lazy"><figcaption>舷窗特写</figcaption></figure>
+    </div>
+  </section>
+
+  <footer>made by <span>溟月</span> · 大肥鱼出品 🐋</footer>
+</div>
+
+<div class="viewer" id="viewer">
+  <button class="close" id="vClose">✕</button>
+  <button class="nav prev" id="vPrev">‹</button>
+  <img id="vImg" alt="" />
+  <button class="nav next" id="vNext">›</button>
+  <div class="cnt" id="vCnt"></div>
+</div>
+
+<script>
+  // 视频
+  const v = document.getElementById('player');
+  const btn = document.getElementById('playBtn');
+  const status = document.getElementById('status');
+  btn.addEventListener('click', () => v.paused ? v.play() : v.pause());
+  v.addEventListener('play', () => { btn.textContent='⏸ 暂停'; status.textContent='播放中'; });
+  v.addEventListener('pause', () => { btn.textContent='▶ 播放'; status.textContent='已暂停'; });
+  v.addEventListener('ended', () => { btn.textContent='↻ 重播'; status.textContent='播放完毕'; });
+  v.addEventListener('waiting', () => status.textContent='缓冲中…');
+  v.addEventListener('playing', () => status.textContent='播放中');
+  v.addEventListener('error', () => status.textContent='视频加载失败');
+  v.addEventListener('click', e => { if (e.target === v) v.paused ? v.play() : v.pause(); });
+
+  // 图集查看器
+  const imgs = [...document.querySelectorAll('#gallery img')];
+  const viewer = document.getElementById('viewer');
+  const vImg = document.getElementById('vImg');
+  const vCnt = document.getElementById('vCnt');
+  let idx = 0;
+
+  function show(i){
+    idx = (i + imgs.length) % imgs.length;
+    vImg.src = imgs[idx].src;
+    vCnt.textContent = (idx+1) + ' / ' + imgs.length;
+  }
+  function open(i){ show(i); viewer.classList.add('on'); document.body.style.overflow='hidden'; }
+  function close(){ viewer.classList.remove('on'); document.body.style.overflow=''; }
+
+  imgs.forEach((im,i) => im.addEventListener('click', () => open(i)));
+  document.getElementById('vClose').onclick = close;
+  document.getElementById('vPrev').onclick = () => show(idx-1);
+  document.getElementById('vNext').onclick = () => show(idx+1);
+  viewer.addEventListener('click', e => { if (e.target === viewer) close(); });
+  document.addEventListener('keydown', e => {
+    if (!viewer.classList.contains('on')) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowLeft') show(idx-1);
+    if (e.key === 'ArrowRight') show(idx+1);
+  });
+</script>
+</body>
+</html>
