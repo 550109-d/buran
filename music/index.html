@@ -225,6 +225,11 @@
     audio.src = song.src;
     nowT.textContent = song.title;
     nowA.textContent = song.artist;
+    // 切换后重置进度，避免和上一首错位
+    fill.style.width = "0%";
+    thumb.style.left = "0%";
+    cur.textContent = "0:00";
+    dur.textContent = "0:00";
     renderList();
     if (autoplay) audio.play().catch(function () {});
   }
@@ -265,9 +270,11 @@
     gate.classList.add('hide');
   }).catch(function () {
     gate.classList.remove('hide');
-    gate.addEventListener('click', function once() {
-      audio.play().then(function () { gate.classList.add('hide'); }).catch(function () {});
-    });
+  });
+  // 点击任意处：立即收起遮罩并播放（用户主动点击，浏览器会放行）
+  gate.addEventListener('click', function () {
+    gate.classList.add('hide');
+    audio.play().catch(function () {});
   });
 })();
 </script>
