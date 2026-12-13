@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<title>iPhone</title>
+<style>
+  :root{
+    --wall1:#0a0f1e;
+    --wall2:#1b2c4e;
+    --accent:#007aff;
+    --icon-bg:rgba(255,255,255,.14);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;user-select:none}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
+    background:#000;color:#fff;
+  }
+  .phone{
+    position:fixed;inset:0;overflow:hidden;
+    background:linear-gradient(160deg,var(--wall1) 0%,var(--wall2) 60%,#2a3f6b 100%);
+  }
+  .phone::before{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(700px 500px at 70% 20%,rgba(120,170,255,.25),transparent 60%),
+               radial-gradient(500px 400px at 20% 85%,rgba(80,120,220,.18),transparent 60%);
+    pointer-events:none;
+  }
+
+  /* ===== 状态栏 ===== */
+  .statusbar{
+    position:absolute;top:0;left:0;right:0;z-index:40;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 22px 0;font-size:14px;font-weight:600;
+  }
+  .sb-time{font-variant-numeric:tabular-nums}
+  .sb-right{display:flex;align-items:center;gap:6px}
+  .sb-signal{display:flex;gap:2px;align-items:flex-end;height:11px}
+  .sb-signal i{width:3px;background:#fff;border-radius:1px}
+  .sb-signal i:nth-child(1){height:4px}.sb-signal i:nth-child(2){height:6px}
+  .sb-signal i:nth-child(3){height:8px}.sb-signal i:nth-child(4){height:10px}
+  .sb-wifi{font-size:13px}
+  .sb-batt{display:flex;align-items:center;gap:3px;font-size:11px}
+  .sb-batt .box{width:22px;height:11px;border:1px solid rgba(255,255,255,.6);border-radius:3px;padding:1px;position:relative}
+  .sb-batt .box::after{content:"";position:absolute;right:-3px;top:2px;width:2px;height:5px;background:rgba(255,255,255,.6);border-radius:0 2px 2px 0}
+  .sb-batt .box b{display:block;height:100%;width:72%;background:#fff;border-radius:1px}
+
+  /* ===== 锁屏 ===== */
+  .lockscreen{
+    position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;
+    transition:transform .45s cubic-bezier(.32,.72,.35,1), opacity .4s;
+  }
+  .lockscreen.hide{transform:translateY(-100%);opacity:0;pointer-events:none}
+  .ls-clock{margin-top:20vh;text-align:center}
+  .ls-time{font-size:82px;font-weight:300;letter-spacing:-2px;font-variant-numeric:tabular-nums;text-shadow:0 2px 20px rgba(0,0,0,.4)}
+  .ls-date{font-size:20px;font-weight:500;margin-top:6px}
+  .ls-bottom{position:absolute;bottom:60px;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .ls-hint{font-size:14px;color:rgba(255,255,255,.8)}
+  .ls-handle{width:120px;height:5px;border-radius:99px;background:rgba(255,255,255,.7)}
+
+  /* ===== 主屏 ===== */
+  .home{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column}
+  .widget{
+    margin:70px 22px 12px;padding:14px 16px;border-radius:18px;
+    background:rgba(0,0,0,.28);backdrop-filter:blur(14px);
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .widget .w-time{font-size:28px;font-weight:600;font-variant-numeric:tabular-nums}
+  .widget .w-date{font-size:13px;color:rgba(255,255,255,.7);margin-top:2px}
+  .widget .w-emoji{font-size:34px}
+
+  .grid{
+    flex:1;display:grid;grid-template-columns:repeat(4,1fr);
+    gap:16px 10px;padding:10px 20px;align-content:start;
+  }
+  .app{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+  .app .icon{
+    width:62px;height:62px;border-radius:15px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:32px;box-shadow:0 6px 16px -6px rgba(0,0,0,.5);
+    transition:transform .15s;
+  }
+  .app:active .icon{transform:scale(.86)}
+  .app .name{font-size:11px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+
+  .dock{
+    margin:10px 18px 24px;padding:14px;border-radius:26px;
+    background:rgba(255,255,255,.14);backdrop-filter:blur(20px);
+    display:flex;justify-content:space-around;
+  }
+  .dock .app .icon{width:58px;height:58px;font-size:30px;border-radius:14px}
+
+  .home-indicator{
+    position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+    width:120px;height:5px;border-radius:99px;background:rgba(255,255,255,.5);z-index:50;
+  }
+
+  /* ===== 应用窗口 ===== */
+  .appwindow{
+    position:absolute;inset:0;z-index:60;display:none;
+    background:rgba(20,22,30,.98);
+  }
+  .appwindow.open{display:flex;flex-direction:column}
+  .aw-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .aw-title{font-size:16px;font-weight:600}
+  .aw-close{
+    width:28px;height:28px;border-radius:50%;border:0;cursor:pointer;
+    background:rgba(255,255,255,.12);color:#fff;font-size:15px;
+  }
+  .aw-body{flex:1;overflow:auto;padding:18px}
+
+  /* 关于本机 */
+  .about{display:flex;flex-direction:column;gap:10px}
+  .about .row{display:flex;justify-content:space-between;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px}
+  .about .row span:last-child{color:rgba(255,255,255,.55)}
+
+  /* 计算器 */
+  .calc{display:flex;flex-direction:column;height:100%}
+  .calc .scr{text-align:right;font-size:46px;font-weight:300;padding:24px 12px;min-height:90px;overflow:hidden;white-space:nowrap}
+  .calc .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:8px 6px}
+  .calc .keys button{
+    aspect-ratio:1;border:0;border-radius:50%;cursor:pointer;font-size:26px;color:#fff;
+    background:#33363f;
+  }
+  .calc .keys button.op{background:#ff9f0a}
+  .calc .keys button.fn{background:#a5a5a5;color:#000}
+  .calc .keys button.zero{aspect-ratio:auto;grid-column:span 2;border-radius:44px}
+
+  .placeholder{text-align:center;color:rgba(255,255,255,.5);margin-top:40vh;font-size:15px}
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+  <!-- 状态栏 -->
+  <div class="statusbar">
+    <span class="sb-time" id="sbTime">9:41</span>
+    <div class="sb-right">
+      <div class="sb-signal"><i></i><i></i><i></i><i></i></div>
+      <span class="sb-wifi">📶</span>
+      <span class="sb-batt"><span class="box"><b></b></span></span>
+    </div>
+  </div>
+
+  <!-- 锁屏 -->
+  <div class="lockscreen" id="lockscreen">
+    <div class="ls-clock">
+      <div class="ls-time" id="lsTime">9:41</div>
+      <div class="ls-date" id="lsDate">—</div>
+    </div>
+    <div class="ls-bottom">
+      <span class="ls-hint">向上轻扫解锁</span>
+      <div class="ls-handle"></div>
+    </div>
+  </div>
+
+  <!-- 主屏 -->
+  <div class="home">
+    <div class="widget">
+      <div>
+        <div class="w-time" id="wTime">9:41</div>
+        <div class="w-date" id="wDate">—</div>
+      </div>
+      <div class="w-emoji">🌙</div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="dock">
+      <div class="app" data-app="电话"><div class="icon" style="background:#30d158">📞</div><div class="name">电话</div></div>
+      <div class="app" data-app="信息"><div class="icon" style="background:#30d158">💬</div><div class="name">信息</div></div>
+      <div class="app" data-app="Safari"><div class="icon" style="background:linear-gradient(135deg,#1c9cf6,#fff 55%,#e0f0ff)">🧭</div><div class="name">Safari</div></div>
+      <div class="app" data-app="音乐"><div class="icon" style="background:linear-gradient(135deg,#fb5c74,#fa233b)">🎵</div><div class="name">音乐</div></div>
+    </div>
+  </div>
+
+  <div class="home-indicator"></div>
+
+  <!-- 应用窗口 -->
+  <div class="appwindow" id="appwindow">
+    <div class="aw-head">
+      <span class="aw-title" id="awTitle">—</span>
+      <button class="aw-close" id="awClose">✕</button>
+    </div>
+    <div class="aw-body" id="awBody"></div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  var GRID_APPS = [
+    ["信息","#30d158","💬"], ["照片","#ff9500","🖼️"], ["相机","#5e5e60","📷"], ["天气","linear-gradient(135deg,#3fa7ff,#4a6df0)","☀️"],
+    ["时钟","#1c1c1e","⏰"], ["计算器","#1c1c1e","🧮"], ["备忘录","#ffd60a","📝"], ["地图","linear-gradient(135deg,#7dd56f,#34a853)","🗺️"],
+    ["邮件","linear-gradient(135deg,#4a90d9,#2866b8)","✉️"], ["文件","linear-gradient(135deg,#6c8ef5,#2f5fd8)","📁"],
+    ["App Store","linear-gradient(135deg,#0a84ff,#0a5fd0)","🅰️"], ["钱包","#1c1c1e","👛"]
+  ];
+
+  // 时钟
+  function tick() {
+    var d = new Date();
+    var h = d.getHours(), m = d.getMinutes();
+    var hm = h + ":" + (m < 10 ? "0" : "") + m;
+    var dateStr = d.getMonth() + 1 + "月" + d.getDate() + "日 星期" + "日一二三四五六".charAt(d.getDay());
+    document.getElementById('sbTime').textContent = hm;
+    document.getElementById('lsTime').textContent = hm;
+    document.getElementById('wTime').textContent = hm;
+    document.getElementById('lsDate').textContent = dateStr;
+    document.getElementById('wDate').textContent = dateStr;
+  }
+  tick(); setInterval(tick, 5000);
+
+  // 主屏图标
+  var grid = document.getElementById('grid');
+  GRID_APPS.forEach(function (a) {
+    var el = document.createElement('div');
+    el.className = 'app';
+    el.setAttribute('data-app', a[0]);
+    el.innerHTML = '<div class="icon" style="background:' + a[1] + '">' + a[2] + '</div><div class="name">' + a[0] + '</div>';
+    grid.appendChild(el);
+  });
+
+  // 解锁
+  var ls = document.getElementById('lockscreen');
+  var unlocked = false;
+  function unlock() {
+    if (unlocked) return; unlocked = true;
+    ls.classList.add('hide');
+  }
+  ls.addEventListener('click', unlock);
+
+  // 应用窗口
+  var aw = document.getElementById('appwindow');
+  var awTitle = document.getElementById('awTitle');
+  var awBody = document.getElementById('awBody');
+  var awClose = document.getElementById('awClose');
+
+  function openApp(name) {
+    awTitle.textContent = name;
+    awBody.innerHTML = renderApp(name);
+    aw.classList.add('open');
+  }
+  awClose.addEventListener('click', function () { aw.classList.remove('open'); });
+
+  function renderApp(name) {
+    if (name === '关于本机' || name === '设置') {
+      return '<div class="about">' +
+        '<div class="row"><span>名称</span><span>我的 iPhone</span></div>' +
+        '<div class="row"><span>型号</span><span>iPhone 16 Pro Max</span></div>' +
+        '<div class="row"><span>系统</span><span>iOS 18.3</span></div>' +
+        '<div class="row"><span>存储</span><span>256 GB</span></div>' +
+        '<div class="row"><span>电池</span><span>72%</span></div>' +
+        '<div class="row"><span>序列号</span><span>F2LQD0P6GXXX</span></div>' +
+        '</div>';
+    }
+    if (name === '计算器') return calcMarkup();
+    if (name === '天气') {
+      return '<div class="about"><div class="row"><span>大悟县</span><span>6°C</span></div>' +
+        '<div class="row"><span>天气</span><span>阴 · 东北风</span></div>' +
+        '<div class="row"><span>体感</span><span>3°C</span></div></div>';
+    }
+    if (name === '音乐') {
+      return '<div class="about"><div class="row"><span>正在播放</span><span>苦茶子</span></div>' +
+        '<div class="row"><span>艺人</span><span>Starling</span></div>' +
+        '<div class="row"><span>播放列表</span><span>深海点歌台</span></div></div>';
+    }
+    return '<div class="placeholder">' + name + '<br><br>这里什么都没有</div>';
+  }
+
+  function calcMarkup() {
+    return '<div class="calc">' +
+      '<div class="scr" id="calcScr">0</div>' +
+      '<div class="keys">' +
+      '<button class="fn" data-k="AC">AC</button><button class="fn" data-k="±">±</button><button class="fn" data-k="%">%</button><button class="op" data-k="/">÷</button>' +
+      '<button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="op" data-k="*">×</button>' +
+      '<button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="op" data-k="-">−</button>' +
+      '<button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="op" data-k="+">+</button>' +
+      '<button class="zero" data-k="0">0</button><button data-k=".">.</button><button class="op" data-k="=">=</button>' +
+      '</div></div>';
+  }
+
+  // 计算器逻辑（事件委托）
+  var calcState = { cur: "0", prev: null, op: null, fresh: true };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.calc .keys button');
+    if (!b) return;
+    var k = b.getAttribute('data-k');
+    var scr = document.getElementById('calcScr');
+    if (!scr) return;
+    if (k >= '0' && k <= '9' || k === '.') {
+      if (calcState.fresh) { calcState.cur = k === '.' ? '0.' : k; calcState.fresh = false; }
+      else {
+        if (k === '.' && calcState.cur.indexOf('.') !== -1) return;
+        calcState.cur += k;
+      }
+      scr.textContent = calcState.cur;
+    } else if (k === 'AC') {
+      calcState = { cur: "0", prev: null, op: null, fresh: true };
+      scr.textContent = "0";
+    } else if (k === '±') {
+      calcState.cur = String(-parseFloat(calcState.cur));
+      scr.textContent = calcState.cur;
+    } else if (k === '%') {
+      calcState.cur = String(parseFloat(calcState.cur) / 100);
+      scr.textContent = calcState.cur;
+    } else if (k === '=') {
+      if (calcState.op && calcState.prev !== null) {
+        calcState.cur = String(eval(calcState.prev + calcState.op + calcState.cur));
+        calcState.prev = null; calcState.op = null; calcState.fresh = true;
+        scr.textContent = calcState.cur;
+      }
+    } else {
+      if (calcState.op && !calcState.fresh) {
+        calcState.cur = String(eval(calcState.prev + calcState.op + calcState.cur));
+      }
+      calcState.prev = calcState.cur;
+      calcState.op = k;
+      calcState.fresh = true;
+      scr.textContent = calcState.cur;
+    }
+  });
+
+  // 图标点击
+  document.addEventListener('click', function (e) {
+    var app = e.target.closest('.app');
+    if (!app) return;
+    var name = app.getAttribute('data-app');
+    if (!name) return;
+    if (name === '设置') name = '设置';
+    openApp(name === '关于本机' ? '关于本机' : name);
+  });
+})();
+</script>
+</body>
+</html>
