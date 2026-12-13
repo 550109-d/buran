@@ -257,39 +257,20 @@
   <div class="auth-card">
     <div class="auth-brand">
       <div class="ab-k">Buran Archive</div>
-      <h2>登录后查看</h2>
-      <p>这个档案只对注册用户开放</p>
+      <h2 id="gateTitle">请输入访问口令</h2>
+      <p id="gateSub">这个档案只对知道口令的人开放</p>
     </div>
 
-    <div class="auth-tabs">
-      <button id="tabLogin" class="on">登录</button>
-      <button id="tabReg">注册</button>
-    </div>
-
-    <form id="authForm" autocomplete="on">
+    <form id="gateForm">
       <div class="auth-field">
-        <label>邮箱</label>
-        <input type="email" id="authEmail" placeholder="you@example.com" required />
+        <label>口令</label>
+        <input type="password" id="gatePass" placeholder="输入口令" autocomplete="off" required />
       </div>
-      <div class="auth-field">
-        <label>密码</label>
-        <input type="password" id="authPass" placeholder="至少 6 位" required minlength="6" />
-      </div>
-      <button type="submit" class="auth-submit" id="authBtn">登 录</button>
+      <button type="submit" class="auth-submit" id="gateBtn">进 入</button>
     </form>
 
-    <div class="auth-forgot"><a href="#" id="forgotLink">忘记密码？</a></div>
-
-    <div class="auth-verify" id="authVerify" style="display:none">
-      <p class="av-title">还差一步</p>
-      <p class="av-tip">验证邮件已发到 <b id="avMail">你的邮箱</b><br>点开邮件里的链接，再按下面的按钮</p>
-      <button type="button" class="auth-submit" id="checkVerify">我已完成验证</button>
-      <button type="button" class="av-resend" id="avResend">没收到？重新发一封</button>
-      <p class="av-hint">找不到的话去垃圾箱翻翻，发件人是 firebaseapp.com</p>
-    </div>
-
     <div class="auth-msg" id="authMsg"></div>
-    <div class="auth-note">账号由 Firebase 保管，本站只拿到登录状态</div>
+    <div class="auth-note">口令不对进不去，别乱试</div>
   </div>
 </div>
 
@@ -417,220 +398,55 @@
     if (e.key === 'ArrowRight') show(idx+1);
   });
 </script>
-<script src="assets/firebase/firebase-app-compat.js"></script>
-<script src="assets/firebase/firebase-auth-compat.js"></script>
 <script>
 (function () {
-  var FIREBASE_CONFIG = {
-    apiKey: "AIzaSyDM_KXhE6Uv9YJONffiXCjonux9-WS80aU",
-    authDomain: "github-154e0.firebaseapp.com",
-    projectId: "github-154e0",
-    storageBucket: "github-154e0.firebasestorage.app",
-    messagingSenderId: "232735909170",
-    appId: "1:232735909170:web:2a22761eda9f2735aee32b",
-    measurementId: "G-VRQXDWRJM0"
-  };
+  // ★ 口令不写在源码里，只存它的哈希
+  var PASS_HASH = "3dbf8f26";
+  function hash(s){var x=0;for(var i=0;i<s.length;i++){x=(Math.imul(x,31)+s.charCodeAt(i))>>>0;}return x.toString(16);}
+  var KEY  = "buran_unlocked";
 
-  var gate   = document.getElementById('authGate');
-  var form   = document.getElementById('authForm');
-  var email  = document.getElementById('authEmail');
-  var pass   = document.getElementById('authPass');
-  var btn    = document.getElementById('authBtn');
-  var msg    = document.getElementById('authMsg');
-  var tabL   = document.getElementById('tabLogin');
-  var tabR   = document.getElementById('tabReg');
-  var userbar= document.getElementById('userbar');
-  var ubMail = document.getElementById('ubMail');
-  var ubOut  = document.getElementById('ubOut');
-  var forgotLink = document.getElementById('forgotLink');
-  var verifyBar  = document.getElementById('verifyBar');
-  var resendBtn  = document.getElementById('resendVerify');
-  var panelVerify = document.getElementById('authVerify');
-  var avMail    = document.getElementById('avMail');
-  var checkBtn  = document.getElementById('checkVerify');
-  var avResend  = document.getElementById('avResend');
+  var gate  = document.getElementById('authGate');
+  var form  = document.getElementById('gateForm');
+  var input = document.getElementById('gatePass');
+  var btn   = document.getElementById('gateBtn');
+  var msg   = document.getElementById('authMsg');
+  var userbar = document.getElementById('userbar');
+  var ubMail  = document.getElementById('ubMail');
+  var ubOut   = document.getElementById('ubOut');
 
-  var mode = 'login';
-
-  if (typeof firebase === 'undefined') {
-    msg.textContent = '登录模块没加载出来，刷新一下试试';
-    return;
-  }
-
-  firebase.initializeApp(FIREBASE_CONFIG);
-  var auth = firebase.auth();
-
-  function setMsg(t, ok) {
-    msg.textContent = t || '';
-    msg.className = 'auth-msg' + (ok ? ' ok' : '');
-  }
-  function errText(code) {
-    var m = {
-      'auth/email-already-in-use': '这个邮箱已经注册过了，直接登录吧',
-      'auth/invalid-email': '邮箱格式不太对',
-      'auth/weak-password': '密码太短了，至少 6 位',
-      'auth/user-not-found': '没有这个账号，先注册一个',
-      'auth/wrong-password': '密码不对',
-      'auth/invalid-credential': '邮箱或密码不对',
-      'auth/too-many-requests': '试太多次了，过一会儿再来',
-      'auth/operation-not-allowed': '邮箱登录还没在后台开启',
-      'auth/network-request-failed': '连不上登录服务器，网络可能被挡住了',
-      'auth/user-disabled': '这个账号已被停用',
-      'auth/missing-email': '请先填邮箱',
-      'auth/expired-action-code': '链接过期了，重新发一次'
-
-    };
-    return m[code] || ('出错了：' + code);
-  }
-
-  function setMode(m) {
-    mode = m;
-    tabL.classList.toggle('on', m === 'login');
-    tabR.classList.toggle('on', m === 'reg');
-    btn.textContent = m === 'login' ? '登 录' : '注 册';
-    setMsg('');
-    document.querySelector('.auth-brand h2').textContent = m === 'login' ? '登录后查看' : '注册一个账号';
-    document.querySelector('.auth-brand p').textContent = m === 'login' ? '这个档案只对注册用户开放' : '用邮箱和密码创建，很简单';
-  }
-
-  tabL.addEventListener('click', function () { setMode('login'); });
-  tabR.addEventListener('click', function () { setMode('reg'); });
-
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var em = email.value.trim(), pw = pass.value;
-    if (!em || !pw) { setMsg('邮箱和密码都要填'); return; }
-
-    btn.disabled = true;
-    setMsg('处理中…', true);
-
-    var p = mode === 'login'
-      ? auth.signInWithEmailAndPassword(em, pw)
-      : auth.createUserWithEmailAndPassword(em, pw);
-
-    p.then(function () {
-      if (mode === 'reg' && auth.currentUser && !auth.currentUser.emailVerified) {
-        auth.currentUser.sendEmailVerification().then(function () {
-          setMsg('注册成功，验证邮件已发出', true);
-        }).catch(function () {
-          setMsg('注册成功，验证邮件稍后可在顶部重发', true);
-        });
-      } else {
-        setMsg('好了', true);
-      }
-    }).catch(function (err) {
-      setMsg(errText(err.code));
-    }).finally(function () {
-      btn.disabled = false;
-    });
-  });
-
-  function showForm() {
-    form.style.display = '';
-    document.querySelector('.auth-tabs').style.display = '';
-    document.querySelector('.auth-forgot').style.display = '';
-    panelVerify.style.display = 'none';
-  }
-  function showVerifyPanel(user) {
-    form.style.display = 'none';
-    document.querySelector('.auth-tabs').style.display = 'none';
-    document.querySelector('.auth-forgot').style.display = 'none';
-    panelVerify.style.display = '';
-    avMail.textContent = user.email || '';
-    document.querySelector('.auth-brand h2').textContent = '验证邮箱后进入';
-    document.querySelector('.auth-brand p').textContent = '还没验证，暂时看不了内容';
-    setMsg('');
-  }
-  function lockBody() {
+  function lock() {
     gate.classList.remove('hide');
     document.body.classList.add('locked');
     userbar.classList.remove('on');
-    verifyBar.classList.remove('on');
-    document.body.classList.remove('verify-on');
+    input.value = '';
+    msg.textContent = '';
+    try { localStorage.removeItem(KEY); } catch (e) {}
   }
-  function unlockBody(user) {
+  function unlock() {
     gate.classList.add('hide');
     document.body.classList.remove('locked');
     userbar.classList.add('on');
-    ubMail.textContent = user.email || user.uid.slice(0, 8);
-    verifyBar.classList.remove('on');
-    document.body.classList.remove('verify-on');
+    ubMail.textContent = '已解锁';
+    try { localStorage.setItem(KEY, '1'); } catch (e) {}
   }
 
-  auth.onAuthStateChanged(function (user) {
-    if (user && user.emailVerified) {
-      unlockBody(user);
-    } else if (user) {
-      lockBody();
-      showVerifyPanel(user);
-    } else {
-      lockBody();
-      showForm();
-    }
-  });
-
-  checkBtn.addEventListener('click', function () {
-    var u = auth.currentUser;
-    if (!u) return;
-    checkBtn.disabled = true;
-    checkBtn.textContent = '检查中…';
-    u.reload().then(function () {
-      if (u.emailVerified) {
-        unlockBody(u);
-      } else {
-        setMsg('还没验证成功，再去邮件里点一下链接');
-      }
-    }).catch(function () {
-      setMsg('检查失败，稍后再试');
-    }).finally(function () {
-      checkBtn.disabled = false;
-      checkBtn.textContent = '我已完成验证';
-    });
-  });
-
-  avResend.addEventListener('click', function () {
-    var u = auth.currentUser;
-    if (!u) return;
-    avResend.textContent = '发送中…';
-    u.sendEmailVerification().then(function () {
-      avResend.textContent = '已重新发送 ✓';
-    }).catch(function () {
-      avResend.textContent = '发送失败，稍后再试';
-    });
-  });
-
-  resendBtn.addEventListener('click', function () {
-    var u = auth.currentUser;
-    if (!u) return;
-    resendBtn.disabled = true;
-    u.sendEmailVerification().then(function () {
-      resendBtn.textContent = '已发送 ✓';
-      setTimeout(function () { resendBtn.textContent = '重新发送验证邮件'; resendBtn.disabled = false; }, 4000);
-    }).catch(function () {
-      resendBtn.textContent = '发送失败，稍后再试';
-      setTimeout(function () { resendBtn.textContent = '重新发送验证邮件'; resendBtn.disabled = false; }, 4000);
-    });
-  });
-
-  forgotLink.addEventListener('click', function (e) {
+  form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var em = email.value.trim();
-    if (!em) {
-      setMsg('先在上面填一下邮箱，我才能发重置链接');
-      email.focus();
-      return;
+    var v = input.value;
+    if (hash(v) === PASS_HASH) {
+      unlock();
+    } else {
+      msg.textContent = '口令不对，再想想';
+      btn.disabled = true;
+      setTimeout(function () { btn.disabled = false; }, 1200);
     }
-    setMsg('发送中…', true);
-    auth.sendPasswordResetEmail(em).then(function () {
-      setMsg('重置链接已发到邮箱，去收一下（记得看垃圾箱）', true);
-    }).catch(function (err) {
-      setMsg(errText(err.code));
-    });
   });
 
-  ubOut.addEventListener('click', function () {
-    auth.signOut();
-  });
+  ubOut.addEventListener('click', lock);
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  if (saved === '1') { unlock(); } else { lock(); }
 })();
 </script>
 </body>
