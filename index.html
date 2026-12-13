@@ -178,6 +178,21 @@
     appearance:none;border:0;cursor:pointer;font-size:11px;color:#cfe4f8;
     background:rgba(104,200,255,.14);border-radius:999px;padding:4px 10px;
   }
+  .auth-forgot{text-align:right;margin-top:9px;font-size:12px}
+  .auth-forgot a{color:#7fb6dd;text-decoration:none}
+  .auth-forgot a:hover{color:#a8d4f5}
+
+  .verify-bar{
+    position:fixed;left:0;right:0;top:0;z-index:160;display:none;
+    background:rgba(120,86,10,.92);color:#ffe6a8;
+    font-size:12px;text-align:center;padding:8px 12px;
+    border-bottom:1px solid rgba(255,210,120,.3);
+  }
+  .verify-bar.on{display:block}
+  .verify-bar button{
+    appearance:none;border:0;cursor:pointer;margin-left:8px;
+    font-size:11px;color:#2a1c00;background:#ffd98a;border-radius:999px;padding:3px 10px;
+  }
   .memorial{
     position:relative;z-index:2;
     background:#000;
@@ -215,6 +230,11 @@
 </head>
 <body>
 
+<div class="verify-bar" id="verifyBar">
+  邮箱还没验证，验证前可能收不到重要通知
+  <button id="resendVerify">重新发送验证邮件</button>
+</div>
+
 <div class="userbar" id="userbar">
   <span class="ub-mail" id="ubMail"></span>
   <button class="ub-out" id="ubOut">退出</button>
@@ -244,6 +264,8 @@
       </div>
       <button type="submit" class="auth-submit" id="authBtn">登 录</button>
     </form>
+
+    <div class="auth-forgot"><a href="#" id="forgotLink">忘记密码？</a></div>
 
     <div class="auth-msg" id="authMsg"></div>
     <div class="auth-note">账号由 Firebase 保管，本站只拿到登录状态</div>
@@ -399,6 +421,9 @@
   var userbar= document.getElementById('userbar');
   var ubMail = document.getElementById('ubMail');
   var ubOut  = document.getElementById('ubOut');
+  var forgotLink = document.getElementById('forgotLink');
+  var verifyBar  = document.getElementById('verifyBar');
+  var resendBtn  = document.getElementById('resendVerify');
 
   var mode = 'login';
 
@@ -425,7 +450,10 @@
       'auth/too-many-requests': '试太多次了，过一会儿再来',
       'auth/operation-not-allowed': '邮箱登录还没在后台开启',
       'auth/network-request-failed': '连不上登录服务器，网络可能被挡住了',
-      'auth/user-disabled': '这个账号已被停用'
+      'auth/user-disabled': '这个账号已被停用',
+      'auth/missing-email': '请先填邮箱',
+      'auth/expired-action-code': '链接过期了，重新发一次'
+
     };
     return m[code] || ('出错了：' + code);
   }
@@ -456,7 +484,15 @@
       : auth.createUserWithEmailAndPassword(em, pw);
 
     p.then(function () {
-      setMsg('好了', true);
+      if (mode === 'reg' && auth.currentUser && !auth.currentUser.emailVerified) {
+        auth.currentUser.sendEmailVerification().then(function () {
+          setMsg('注册成功，验证邮件已发出', true);
+        }).catch(function () {
+          setMsg('注册成功，验证邮件稍后可在顶部重发', true);
+        });
+      } else {
+        setMsg('好了', true);
+      }
     }).catch(function (err) {
       setMsg(errText(err.code));
     }).finally(function () {
@@ -470,10 +506,41 @@
       userbar.classList.add('on');
       ubMail.textContent = user.email || user.uid.slice(0, 8);
       document.body.style.overflow = '';
+      verifyBar.classList.toggle('on', !user.emailVerified);
     } else {
       gate.classList.remove('hide');
       userbar.classList.remove('on');
+      verifyBar.classList.remove('on');
     }
+  });
+
+  resendBtn.addEventListener('click', function () {
+    var u = auth.currentUser;
+    if (!u) return;
+    resendBtn.disabled = true;
+    u.sendEmailVerification().then(function () {
+      resendBtn.textContent = '已发送 ✓';
+      setTimeout(function () { resendBtn.textContent = '重新发送验证邮件'; resendBtn.disabled = false; }, 4000);
+    }).catch(function () {
+      resendBtn.textContent = '发送失败，稍后再试';
+      setTimeout(function () { resendBtn.textContent = '重新发送验证邮件'; resendBtn.disabled = false; }, 4000);
+    });
+  });
+
+  forgotLink.addEventListener('click', function (e) {
+    e.preventDefault();
+    var em = email.value.trim();
+    if (!em) {
+      setMsg('先在上面填一下邮箱，我才能发重置链接');
+      email.focus();
+      return;
+    }
+    setMsg('发送中…', true);
+    auth.sendPasswordResetEmail(em).then(function () {
+      setMsg('重置链接已发到邮箱，去收一下（记得看垃圾箱）', true);
+    }).catch(function (err) {
+      setMsg(errText(err.code));
+    });
   });
 
   ubOut.addEventListener('click', function () {
