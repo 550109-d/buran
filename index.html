@@ -123,6 +123,12 @@
   footer{text-align:center;color:#4f6883;font-size:12px;padding:34px 20px 30px;line-height:1.8}
   footer span{color:var(--accent)}
 
+
+  /* 未登录时彻底不渲染正文 */
+  body.locked .wrap,
+  body.locked .memorial,
+  body.locked .verify-bar{display:none !important}
+
   /* ===== 登录 ===== */
   .auth-gate{
     position:fixed;inset:0;z-index:200;
@@ -228,7 +234,7 @@
   }
 </style>
 </head>
-<body>
+<body class="locked">
 
 <div class="verify-bar" id="verifyBar">
   邮箱还没验证，验证前可能收不到重要通知
@@ -503,12 +509,14 @@
   auth.onAuthStateChanged(function (user) {
     if (user) {
       gate.classList.add('hide');
+      document.body.classList.remove('locked');
       userbar.classList.add('on');
       ubMail.textContent = user.email || user.uid.slice(0, 8);
       document.body.style.overflow = '';
       verifyBar.classList.toggle('on', !user.emailVerified);
     } else {
       gate.classList.remove('hide');
+      document.body.classList.add('locked');
       userbar.classList.remove('on');
       verifyBar.classList.remove('on');
     }
