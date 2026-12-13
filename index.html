@@ -401,7 +401,7 @@
 <script>
 (function () {
   // ★ 口令不写在源码里，只存它的哈希
-  var PASS_HASH = "3dbf8f26";
+  var PASS_HASHES = ["3dbf8f26", "56a30360"];
   function hash(s){var x=0;for(var i=0;i<s.length;i++){x=(Math.imul(x,31)+s.charCodeAt(i))>>>0;}return x.toString(16);}
   var KEY  = "buran_unlocked";
 
@@ -433,7 +433,7 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var v = input.value;
-    if (hash(v) === PASS_HASH) {
+    if (PASS_HASHES.indexOf(hash(v)) !== -1) {
       unlock();
     } else {
       msg.textContent = '口令不对，再想想';
