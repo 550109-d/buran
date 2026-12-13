@@ -178,6 +178,7 @@
     backdrop-filter:blur(8px);
   }
   .userbar.on{display:flex}
+  body.verify-on .userbar{top:56px}
   .userbar .ub-mail{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .userbar .ub-out{
     appearance:none;border:0;cursor:pointer;font-size:11px;color:#cfe4f8;
@@ -187,8 +188,15 @@
   .auth-forgot a{color:#7fb6dd;text-decoration:none}
   .auth-forgot a:hover{color:#a8d4f5}
 
+  .auth-verify{text-align:center;padding-top:4px}
+  .av-title{font-size:15px;font-weight:700;color:#dcebff;margin-bottom:8px}
+  .av-tip{font-size:12px;color:#8aa6c0;line-height:1.8;margin-bottom:14px}
+  .av-tip b{color:#bfe3ff;font-weight:600;word-break:break-all}
+  .av-resend{appearance:none;border:0;background:transparent;color:#7fb6dd;font-size:12px;margin-top:10px;cursor:pointer}
+  .av-hint{font-size:11px;color:#5b7189;margin-top:12px;line-height:1.7}
+
   .verify-bar{
-    position:fixed;left:0;right:0;top:0;z-index:160;display:none;
+    position:relative;z-index:160;display:none;
     background:rgba(120,86,10,.92);color:#ffe6a8;
     font-size:12px;text-align:center;padding:8px 12px;
     border-bottom:1px solid rgba(255,210,120,.3);
@@ -271,6 +279,14 @@
     </form>
 
     <div class="auth-forgot"><a href="#" id="forgotLink">忘记密码？</a></div>
+
+    <div class="auth-verify" id="authVerify" style="display:none">
+      <p class="av-title">还差一步</p>
+      <p class="av-tip">验证邮件已发到 <b id="avMail">你的邮箱</b><br>点开邮件里的链接，再按下面的按钮</p>
+      <button type="button" class="auth-submit" id="checkVerify">我已完成验证</button>
+      <button type="button" class="av-resend" id="avResend">没收到？重新发一封</button>
+      <p class="av-hint">找不到的话去垃圾箱翻翻，发件人是 firebaseapp.com</p>
+    </div>
 
     <div class="auth-msg" id="authMsg"></div>
     <div class="auth-note">账号由 Firebase 保管，本站只拿到登录状态</div>
@@ -429,6 +445,10 @@
   var forgotLink = document.getElementById('forgotLink');
   var verifyBar  = document.getElementById('verifyBar');
   var resendBtn  = document.getElementById('resendVerify');
+  var panelVerify = document.getElementById('authVerify');
+  var avMail    = document.getElementById('avMail');
+  var checkBtn  = document.getElementById('checkVerify');
+  var avResend  = document.getElementById('avResend');
 
   var mode = 'login';
 
@@ -505,20 +525,78 @@
     });
   });
 
+  function showForm() {
+    form.style.display = '';
+    document.querySelector('.auth-tabs').style.display = '';
+    document.querySelector('.auth-forgot').style.display = '';
+    panelVerify.style.display = 'none';
+  }
+  function showVerifyPanel(user) {
+    form.style.display = 'none';
+    document.querySelector('.auth-tabs').style.display = 'none';
+    document.querySelector('.auth-forgot').style.display = 'none';
+    panelVerify.style.display = '';
+    avMail.textContent = user.email || '';
+    document.querySelector('.auth-brand h2').textContent = '验证邮箱后进入';
+    document.querySelector('.auth-brand p').textContent = '还没验证，暂时看不了内容';
+    setMsg('');
+  }
+  function lockBody() {
+    gate.classList.remove('hide');
+    document.body.classList.add('locked');
+    userbar.classList.remove('on');
+    verifyBar.classList.remove('on');
+    document.body.classList.remove('verify-on');
+  }
+  function unlockBody(user) {
+    gate.classList.add('hide');
+    document.body.classList.remove('locked');
+    userbar.classList.add('on');
+    ubMail.textContent = user.email || user.uid.slice(0, 8);
+    verifyBar.classList.remove('on');
+    document.body.classList.remove('verify-on');
+  }
+
   auth.onAuthStateChanged(function (user) {
-    if (user) {
-      gate.classList.add('hide');
-      document.body.classList.remove('locked');
-      userbar.classList.add('on');
-      ubMail.textContent = user.email || user.uid.slice(0, 8);
-      document.body.style.overflow = '';
-      verifyBar.classList.toggle('on', !user.emailVerified);
+    if (user && user.emailVerified) {
+      unlockBody(user);
+    } else if (user) {
+      lockBody();
+      showVerifyPanel(user);
     } else {
-      gate.classList.remove('hide');
-      document.body.classList.add('locked');
-      userbar.classList.remove('on');
-      verifyBar.classList.remove('on');
+      lockBody();
+      showForm();
     }
+  });
+
+  checkBtn.addEventListener('click', function () {
+    var u = auth.currentUser;
+    if (!u) return;
+    checkBtn.disabled = true;
+    checkBtn.textContent = '检查中…';
+    u.reload().then(function () {
+      if (u.emailVerified) {
+        unlockBody(u);
+      } else {
+        setMsg('还没验证成功，再去邮件里点一下链接');
+      }
+    }).catch(function () {
+      setMsg('检查失败，稍后再试');
+    }).finally(function () {
+      checkBtn.disabled = false;
+      checkBtn.textContent = '我已完成验证';
+    });
+  });
+
+  avResend.addEventListener('click', function () {
+    var u = auth.currentUser;
+    if (!u) return;
+    avResend.textContent = '发送中…';
+    u.sendEmailVerification().then(function () {
+      avResend.textContent = '已重新发送 ✓';
+    }).catch(function () {
+      avResend.textContent = '发送失败，稍后再试';
+    });
   });
 
   resendBtn.addEventListener('click', function () {
