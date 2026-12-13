@@ -39,7 +39,7 @@
     border-radius:24px;padding:26px 22px 20px;
     box-shadow:0 30px 80px -20px #000;
   }
-  .brand{text-align:center;margin-bottom:20px}
+  .brand{text-align:center;margin-bottom:16px}
   .brand .k{
     display:inline-flex;align-items:center;gap:7px;
     font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);
@@ -49,7 +49,7 @@
   .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
 
   .cover{
-    width:150px;height:150px;margin:16px auto 14px;border-radius:50%;
+    width:150px;height:150px;margin:14px auto 12px;border-radius:50%;
     background:conic-gradient(from 0deg,#0f2a4a,#1c4d80,#123a68,#0f2a4a);
     display:flex;align-items:center;justify-content:center;
     box-shadow:0 0 0 1px rgba(104,200,255,.25), 0 18px 50px -18px rgba(63,123,255,.8);
@@ -59,8 +59,7 @@
   @keyframes spin{to{transform:rotate(360deg)}}
   .cover .disc{
     width:44px;height:44px;border-radius:50%;background:#0a1626;
-    border:6px solid rgba(104,200,255,.35);
-    position:relative;
+    border:6px solid rgba(104,200,255,.35);position:relative;
   }
   .cover .disc::after{
     content:"";position:absolute;inset:50% auto auto 50%;width:9px;height:9px;
@@ -73,15 +72,14 @@
 
   .bar{margin:14px 2px 2px}
   .time{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-bottom:6px;font-variant-numeric:tabular-nums}
-  .track{position:relative;height:5px;border-radius:99px;background:rgba(255,255,255,.08);cursor:pointer}
-  .track .fill{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:99px;
-    background:linear-gradient(90deg,var(--accent2),var(--accent));}
+  .track{position:relative;height:22px;display:flex;align-items:center;cursor:pointer}
+  .track .line{position:absolute;left:0;right:0;height:5px;border-radius:99px;background:rgba(255,255,255,.08)}
+  .track .fill{position:absolute;left:0;height:5px;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--accent2),var(--accent));}
   .track .thumb{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:#eaf6ff;
     transform:translate(-50%,-50%);box-shadow:0 0 8px rgba(104,200,255,.9);left:0%;}
 
-  .ctrl{display:flex;align-items:center;justify-content:center;gap:26px;margin:18px 0 16px}
+  .ctrl{display:flex;align-items:center;justify-content:center;gap:26px;margin:14px 0 14px}
   .ctrl button{appearance:none;border:0;background:transparent;cursor:pointer;color:#cfe6ff;transition:.15s}
-  .ctrl button:hover{color:#fff}
   .ctrl .skip{font-size:22px}
   .ctrl .play{
     width:60px;height:60px;border-radius:50%;
@@ -93,32 +91,27 @@
 
   .list{border-top:1px solid rgba(120,180,255,.12);padding-top:10px}
   .list .cap{font-size:10px;letter-spacing:.2em;color:#5b748c;text-transform:uppercase;margin:4px 0 8px 4px}
-  .item{
-    display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:10px;cursor:pointer;
-    transition:background .15s;
-  }
+  .item{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:10px;cursor:pointer;transition:background .15s}
   .item:hover{background:rgba(104,200,255,.07)}
   .item.playing{background:rgba(104,200,255,.13)}
-  .item .idx{width:22px;height:22px;border-radius:6px;flex:none;
-    display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--dim);
-    background:rgba(255,255,255,.05);}
+  .item .idx{width:22px;height:22px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;
+    font-size:11px;color:var(--dim);background:rgba(255,255,255,.05);}
   .item.playing .idx{background:var(--accent);color:#062035;font-weight:700}
   .item .tt{flex:1;min-width:0}
   .item .tt .n{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .item .tt .m{font-size:11px;color:var(--dim);margin-top:2px}
   .item .eq{display:none;gap:2px;align-items:flex-end;height:14px}
   .item.playing .eq{display:flex}
-  .eq span{width:3px;background:var(--accent);border-radius:1px;animation:eq 0.8s ease-in-out infinite}
+  .eq span{width:3px;background:var(--accent);border-radius:1px;animation:eq .8s ease-in-out infinite}
   .eq span:nth-child(1){height:60%}
   .eq span:nth-child(2){height:100%;animation-delay:.15s}
   .eq span:nth-child(3){height:45%;animation-delay:.3s}
   @keyframes eq{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1)}}
 
-  /* 点击开始播放的覆盖层 */
   .gate{
     position:absolute;inset:0;z-index:5;border-radius:24px;
     display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;
-    background:rgba(5,9,15,.94);backdrop-filter:blur(6px);text-align:center;padding:20px;
+    background:rgba(5,9,15,.92);backdrop-filter:blur(6px);text-align:center;padding:20px;
     cursor:pointer;
   }
   .gate.hide{display:none}
@@ -128,8 +121,9 @@
     display:flex;align-items:center;justify-content:center;
     box-shadow:0 16px 40px -12px rgba(75,182,255,.9);
   }
-  .gate .g-txt{font-size:14px;color:#cfe6ff}
+  .gate .g-txt{font-size:15px;color:#cfe6ff}
   .gate .g-sub{font-size:12px;color:#5b748c;line-height:1.7}
+  .gate .g-err{font-size:12px;color:#ff9a9a;line-height:1.7;display:none}
 </style>
 </head>
 <body>
@@ -137,9 +131,7 @@
 <div class="player">
   <div class="brand"><span class="k"><span class="dot"></span>Deep Sea Radio</span></div>
 
-  <div class="cover" id="cover">
-    <div class="disc"></div>
-  </div>
+  <div class="cover" id="cover"><div class="disc"></div></div>
 
   <div class="now">
     <div class="title" id="nowTitle">—</div>
@@ -149,6 +141,7 @@
   <div class="bar">
     <div class="time"><span id="cur">0:00</span><span id="dur">0:00</span></div>
     <div class="track" id="track">
+      <div class="line"></div>
       <div class="fill" id="fill"></div>
       <div class="thumb" id="thumb"></div>
     </div>
@@ -165,25 +158,25 @@
     <div id="playlist"></div>
   </div>
 
-  <!-- 自动播放被浏览器拦截时的点击层 -->
-  <div class="gate" id="gate">
+  <div class="gate" id="gate" onclick="__radioStart()">
     <div class="g-play">▶</div>
     <div class="g-txt">点击开始播放</div>
-    <div class="g-sub">浏览器禁止自动播放声音，点一下就好</div>
+    <div class="g-sub">浏览器不让自动响，点一下就好</div>
+    <div class="g-err" id="gErr"></div>
   </div>
 </div>
+
+<audio id="au" preload="auto" playsinline></audio>
 
 <script>
 (function () {
   var SONGS = [
     { title: "苦茶子", artist: "Starling", src: "song1.mp3" },
-    { title: "音频", artist: "未知", src: "song2.mp3" },
+    { title: "音频", artist: "匿名", src: "song2.mp3" },
     { title: "NIGHT DANCER", artist: "翻唱", src: "song3.m4a" }
   ];
 
-  var audio = new Audio();
-  var idx = 0;
-
+  var audio   = document.getElementById('au');
   var cover   = document.getElementById('cover');
   var nowT    = document.getElementById('nowTitle');
   var nowA    = document.getElementById('nowArtist');
@@ -197,85 +190,107 @@
   var nextBtn = document.getElementById('next');
   var listEl  = document.getElementById('playlist');
   var gate    = document.getElementById('gate');
+  var gErr    = document.getElementById('gErr');
+
+  var idx = 0;
 
   function fmt(s) {
-    if (!isFinite(s)) return "0:00";
+    if (!isFinite(s) || isNaN(s)) return "0:00";
     s = Math.floor(s);
-    var m = Math.floor(s / 60), r = s % 60;
-    return m + ":" + (r < 10 ? "0" : "") + r;
+    return Math.floor(s / 60) + ":" + ((s % 60) < 10 ? "0" : "") + (s % 60);
   }
 
   function renderList() {
-    listEl.innerHTML = "";
-    SONGS.forEach(function (song, i) {
-      var el = document.createElement('div');
-      el.className = 'item' + (i === idx ? ' playing' : '');
-      el.innerHTML =
+    var html = "";
+    for (var i = 0; i < SONGS.length; i++) {
+      html += '<div class="item' + (i === idx ? ' playing' : '') + '" data-i="' + i + '">' +
         '<div class="idx">' + (i + 1) + '</div>' +
-        '<div class="tt"><div class="n">' + song.title + '</div><div class="m">' + song.artist + '</div></div>' +
-        '<div class="eq"><span></span><span></span><span></span></div>';
-      el.addEventListener('click', function () { load(i, true); });
-      listEl.appendChild(el);
-    });
+        '<div class="tt"><div class="n">' + SONGS[i].title + '</div><div class="m">' + SONGS[i].artist + '</div></div>' +
+        '<div class="eq"><span></span><span></span><span></span></div></div>';
+    }
+    listEl.innerHTML = html;
   }
 
-  function load(i, autoplay) {
-    idx = i;
-    var song = SONGS[idx];
-    audio.src = song.src;
-    nowT.textContent = song.title;
-    nowA.textContent = song.artist;
-    // 切换后重置进度，避免和上一首错位
+  function resetProgress() {
     fill.style.width = "0%";
     thumb.style.left = "0%";
     cur.textContent = "0:00";
     dur.textContent = "0:00";
+  }
+
+  function load(i, autoplay) {
+    idx = i;
+    audio.src = SONGS[i].src;
+    nowT.textContent = SONGS[i].title;
+    nowA.textContent = SONGS[i].artist;
+    resetProgress();
     renderList();
     if (autoplay) audio.play().catch(function () {});
   }
 
-  function toggle() {
-    if (audio.paused) audio.play().catch(function () {});
-    else audio.pause();
-  }
+  // 全局入口：点遮罩就解锁 + 播放
+  window.__radioStart = function () {
+    gate.classList.add('hide');
+    audio.play().catch(function (e) {
+      gate.classList.remove('hide');
+      gErr.style.display = 'block';
+      gErr.textContent = '播放失败了：' + (e.name || '未知') + '，再点一下试试';
+    });
+  };
 
-  audio.addEventListener('play',  function () { playBtn.textContent = '❚❚'; cover.classList.add('spin'); });
-  audio.addEventListener('pause', function () { playBtn.textContent = '▶';   cover.classList.remove('spin'); });
+  audio.addEventListener('play',  function () {
+    playBtn.textContent = '❚❚';
+    cover.classList.add('spin');
+    gate.classList.add('hide');
+  });
+  audio.addEventListener('pause', function () {
+    playBtn.textContent = '▶';
+    cover.classList.remove('spin');
+  });
   audio.addEventListener('ended', function () { load((idx + 1) % SONGS.length, true); });
-
+  audio.addEventListener('error', function () {
+    gErr.style.display = 'block';
+    gErr.textContent = '这首加载失败，换一首试试';
+  });
   audio.addEventListener('loadedmetadata', function () { dur.textContent = fmt(audio.duration); });
   audio.addEventListener('timeupdate', function () {
-    if (!isFinite(audio.duration) || audio.duration === 0) return;
+    if (!audio.duration || !isFinite(audio.duration)) return;
     var p = (audio.currentTime / audio.duration) * 100;
-    fill.style.width = p + "%";
-    thumb.style.left = p + "%";
+    fill.style.width = p + '%';
+    thumb.style.left = p + '%';
     cur.textContent = fmt(audio.currentTime);
   });
 
   track.addEventListener('click', function (e) {
-    if (!isFinite(audio.duration) || audio.duration === 0) return;
+    if (!audio.duration || !isFinite(audio.duration)) return;
     var r = track.getBoundingClientRect();
-    var p = (e.clientX - r.left) / r.width;
-    p = Math.max(0, Math.min(1, p));
+    var p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
     audio.currentTime = p * audio.duration;
   });
 
-  playBtn.addEventListener('click', toggle);
+  playBtn.addEventListener('click', function () {
+    if (audio.paused) { gate.classList.add('hide'); audio.play().catch(function () {}); }
+    else audio.pause();
+  });
   prevBtn.addEventListener('click', function () { load((idx - 1 + SONGS.length) % SONGS.length, true); });
   nextBtn.addEventListener('click', function () { load((idx + 1) % SONGS.length, true); });
 
-  // 尝试自动播放，被拦截就弹点击层
+  listEl.addEventListener('click', function (e) {
+    var it = e.target.closest('.item');
+    if (!it) return;
+    load(parseInt(it.getAttribute('data-i'), 10), true);
+  });
+
+  // 初始化
   load(0, false);
-  audio.play().then(function () {
-    gate.classList.add('hide');
-  }).catch(function () {
-    gate.classList.remove('hide');
-  });
-  // 点击任意处：立即收起遮罩并播放（用户主动点击，浏览器会放行）
-  gate.addEventListener('click', function () {
-    gate.classList.add('hide');
-    audio.play().catch(function () {});
-  });
+
+  // 尝试自动播放（多数手机浏览器会拦住，那就等用户点遮罩）
+  var p = audio.play();
+  if (p && p.catch) {
+    p.then(function () { gate.classList.add('hide'); }).catch(function () {
+      gate.classList.remove('hide');
+    });
+  }
 })();
 </script>
 </body>
